@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aku Cinta Allah & Salat! - Game Edukatif Anak SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (bulat & ramah anak) & Amiri (teks Arab yang jelas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pop': 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'shake': 'shake 0.4s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-8px)' },
+                            '75%': { transform: 'translateX(8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #E0F2FE 0%, #ECFDF5 48%, #FEF3C7 100%);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-3d {
+            transition: all 0.14s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14);
+        }
+        .btn-3d:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.14);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+        }
+
+        .view-enter {
+            animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(18px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 relative">
+
+    <!-- Canvas Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Dekorasi Latar -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10 opacity-35">
+        <div class="absolute top-12 left-8 text-6xl animate-float">☁️</div>
+        <div class="absolute top-28 right-12 text-5xl animate-float" style="animation-delay: 1.2s;">✨</div>
+        <div class="absolute bottom-20 left-10 text-6xl animate-float" style="animation-delay: 0.8s;">🌙</div>
+        <div class="absolute bottom-14 right-14 text-5xl animate-float" style="animation-delay: 2s;">⭐</div>
+    </div>
+
+    <!-- Header Global: Beranda, Total Bintang, Suara -->
+    <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-2">
+            <button id="btn-home" onclick="goHome()" class="btn-3d bg-white hover:bg-sky-50 text-sky-700 border-2 border-sky-200 font-bold px-4 py-2 rounded-2xl flex items-center gap-2 text-sm sm:text-base">
+                <span class="text-xl">🏠</span>
+                <span class="hidden sm:inline">Beranda</span>
+            </button>
+            <div class="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-2xl shadow-sm border-2 border-amber-200 flex items-center gap-2 font-bold text-amber-700 text-sm sm:text-base">
+                <span class="text-xl">⭐</span>
+                <span id="header-stars">0</span>
+                <span class="hidden sm:inline text-amber-600/80">/ <span id="header-max-stars">0</span> Bintang</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Badge Mini Indicator -->
+            <div id="header-badges" class="hidden md:flex items-center gap-1.5 bg-white/80 px-3 py-1.5 rounded-2xl border border-emerald-100 shadow-sm">
+                <!-- Diisi JS -->
+            </div>
+            <!-- Tombol Mute/Unmute -->
+            <button id="sound-toggle" onclick="toggleSound()" class="btn-3d bg-white hover:bg-emerald-50 text-slate-700 border-2 border-emerald-200 font-bold px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base">
+                <span id="sound-icon" class="text-xl">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">Suara ON</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Area Konten Utama -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-4 flex items-center justify-center z-10">
+        <div id="app-stage" class="w-full bg-white/90 backdrop-blur-md rounded-[2.2rem] shadow-xl border-4 border-white p-5 sm:p-8 min-h-[540px] flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <!-- Konten dirender dinamis oleh JavaScript -->
+        </div>
+    </main>
+
+    <!-- Modal Konfirmasi Reset Kustom (Tanpa alert/confirm bawaan) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-4 border-amber-200 text-center animate-pop">
+            <div class="text-6xl mb-3">🔄</div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">Reset Semua Progres?</h3>
+            <p class="text-slate-600 mb-6">Semua bintang dan lencana yang sudah terkumpul akan dimulai dari awal lagi.</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeResetModal()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl">Batal</button>
+                <button onclick="confirmResetProgress()" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-bold px-6 py-3 rounded-2xl">Ya, Reset!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. SISTEM AUDIO (Web Audio API - tanpa file eksternal)
+        // ============================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, type, duration, delay = 0, vol = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            click: () => playTone(540, 'sine', 0.09, 0, 0.08),
+            correct: () => {
+                playTone(523.25, 'sine', 0.13, 0, 0.12);
+                playTone(659.25, 'sine', 0.13, 0.09, 0.12);
+                playTone(783.99, 'sine', 0.22, 0.18, 0.14);
+            },
+            wrong: () => {
+                playTone(280, 'sawtooth', 0.16, 0, 0.06);
+                playTone(210, 'sawtooth', 0.24, 0.11, 0.06);
+            },
+            fanfare: () => {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                notes.forEach((n, i) => playTone(n, 'triangle', 0.2, i * 0.11, 0.13));
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Suara ON' : 'Suara OFF';
+            if (soundEnabled) SFX.click();
+        }
+
+        // ============================================================
+        // 2. DATA MATERI & MINI-GAME (Berdasarkan PDF)
+        // ============================================================
+
+        // Misi 1: Tebak Nikmat Allah (4 Pertanyaan)
+        const m1Questions = [
+            {
+                emoji: '🧍✨',
+                question: 'Siapa yang membuat tubuh kita sempurna?',
+                options: [
+                    { label: 'Allah Pencipta Kita', emoji: '🤲', correct: true },
+                    { label: 'Robot Canggih', emoji: '🤖', correct: false },
+                    { label: 'Mainan Balok', emoji: '🧱', correct: false },
+                ],
+                explain: 'Betul! Allah yang menciptakan mata, tangan, kaki, dan seluruh tubuh kita dengan sempurna.'
+            },
+            {
+                emoji: '☀️🌙',
+                question: 'Siapa yang menerangi siang dan malam?',
+                options: [
+                    { label: 'Lampu Jalanan', emoji: '💡', correct: false },
+                    { label: 'Matahari & Bulan ciptaan Allah', emoji: '🌍', correct: true },
+                    { label: 'Layar HP', emoji: '📱', correct: false },
+                ],
+                explain: 'Hebat! Allah menciptakan matahari untuk siang serta bulan dan bintang untuk malam.'
+            },
+            {
+                emoji: '💖💪',
+                question: 'Siapa yang menjaga kita tetap sehat?',
+                options: [
+                    { label: 'Allah Maha Penyayang', emoji: '🕌', correct: true },
+                    { label: 'Game Komputer', emoji: '🎮', correct: false },
+                    { label: 'Permen Manis', emoji: '🍬', correct: false },
+                ],
+                explain: 'MasyaAllah! Allah yang memberi kita kesehatan dan kekuatan setiap hari.'
+            },
+            {
+                emoji: '🌟📚',
+                question: 'Apa 3 langkah menjadi hamba Allah yang baik?',
+                options: [
+                    { label: 'Main, Tidur, Jajan', emoji: '😴', correct: false },
+                    { label: 'Mengenal, Mencintai, Menaati Allah', emoji: '✅', correct: true },
+                    { label: 'Pamer, Sombong, Malas', emoji: '😤', correct: false },
+                ],
+                explain: 'Pintar sekali! Yuk selalu Mengenal Allah, Mencintai Allah, dan Menaati Allah.'
+            }
+        ];
+
+        // Misi 2: Sortir Muslim Keren (11 Item dari Bagian 2 PDF)
+        const m2BaseItems = [
+            { emoji: '💸', text: 'Banyak uang & pamer barang mahal', isCool: false },
+            { emoji: '📱', text: 'Banyak followers & pamer di medsos', isCool: false },
+            { emoji: '😤', text: 'Gaya sombong (merasa paling hebat)', isCool: false },
+            { emoji: '🕌', text: 'Taat Allah (rajin ibadah setiap hari)', isCool: true },
+            { emoji: '💖', text: 'Akhlak baik (sayang keluarga & teman)', isCool: true },
+            { emoji: '⭐', text: 'Berani jujur', isCool: true },
+            { emoji: '🧎', text: 'Rajin salat', isCool: true },
+            { emoji: '👨‍👩‍👧', text: 'Sayang orang tua', isCool: true },
+            { emoji: '🤝', text: 'Suka menolong', isCool: true },
+            { emoji: '💬', text: 'Jaga kata yang baik', isCool: true },
+            { emoji: '💪', text: 'Berani berbuat baik', isCool: true },
+        ];
+
+        // Misi 3: Urutan 5 Waktu Salat
+        const m3CorrectPrayers = [
+            { id: 'subuh', name: 'Subuh', time: 'Fajar / Pagi', emoji: '🌅' },
+            { id: 'dzuhur', name: 'Dzuhur', time: 'Siang Hari', emoji: '☀️' },
+            { id: 'ashar', name: 'Ashar', time: 'Sore Hari', emoji: '🌤️' },
+            { id: 'maghrib', name: 'Maghrib', time: 'Senja / Petang', emoji: '🌇' },
+            { id: 'isya', name: 'Isya', time: 'Malam Hari', emoji: '🌙' },
+        ];
+
+        // Misi 4: Keren atau Nggak? (6 Situasi dari PDF)
+        const m4Situations = [
+            { emoji: '🌅', text: 'Bangun pagi lalu salat Subuh.', answer: true, feedback: 'MasyaAllah, keren! Salat Subuh membuat pagi kita penuh berkah.' },
+            { emoji: '🎮', text: 'Menunda salat karena asyik main.', answer: false, feedback: 'Menunda salat itu tidak keren. Salat dulu, baru lanjut main!' },
+            { emoji: '🧹', text: 'Membantu ibu tanpa diminta.', answer: true, feedback: 'Hebat! Menolong orang tua sangat disukai oleh Allah.' },
+            { emoji: '🤥', text: 'Berbohong kepada guru.', answer: false, feedback: 'Muslim keren selalu berani jujur kepada guru dan siapa pun.' },
+            { emoji: '🤝', text: 'Mengajak teman salat bersama.', answer: true, feedback: 'Luar biasa! Mengajak kebaikan memberi pahala untuk kita semua.' },
+            { emoji: '🏖️', text: 'Tetap salat saat libur sekolah.', answer: true, feedback: 'Konsisten dan keren! Salat lima waktu tetap dijaga kapan saja.' },
+        ];
+
+        // Konfigurasi Misi & Badge
+        const MAX_STARS = {
+            m1: m1Questions.length,     // 4
+            m2: m2BaseItems.length,     // 11
+            m3: 2,                      // 1 bintang susun salat + 1 bintang ayat
+            m4: m4Situations.length     // 6
+        };
+        const TOTAL_MAX_STARS = MAX_STARS.m1 + MAX_STARS.m2 + MAX_STARS.m3 + MAX_STARS.m4; // 23
+
+        const MISSION_META = [
+            { key: 'm1', title: 'Tebak Nikmat Allah', badge: 'Penjelajah Nikmat', badgeIcon: '🌍', desc: 'Mengenal Allah Sang Pencipta', color: 'from-sky-400 to-blue-600' },
+            { key: 'm2', title: 'Sortir Muslim Keren', badge: 'Pahlawan Akhlak', badgeIcon: '⭐', desc: 'Pilah sifat keren vs bukan keren', color: 'from-emerald-400 to-teal-600' },
+            { key: 'm3', title: '5 Waktu Salat & Ayat', badge: 'Penjaga Salat', badgeIcon: '🕌', desc: 'Susun salat & QS. Thaha: 14', color: 'from-amber-400 to-orange-500' },
+            { key: 'm4', title: 'Keren atau Nggak?', badge: 'Juri Teladan', badgeIcon: '👍', desc: 'Kuis 6 situasi jempol atas/bawah', color: 'from-purple-400 to-indigo-600' },
+        ];
+
+        // ============================================================
+        // 3. STATE PROGRES & PENYIMPANAN (localStorage)
+        // ============================================================
+        let progress = {
+            m1: { stars: 0, completed: false },
+            m2: { stars: 0, completed: false },
+            m3: { stars: 0, completed: false },
+            m4: { stars: 0, completed: false },
+        };
+
+        let sequentialMode = false;
+        let currentView = 'hub'; // 'hub' | 'm1' | 'm2' | 'm3' | 'm4' | 'certificate'
+
+        // State lokal tiap mini-game
+        let m1State = {};
+        let m2State = {};
+        let m3State = {};
+        let m4State = {};
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('aku_cinta_allah_game_v1');
+                if (saved) progress = JSON.parse(saved);
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('aku_cinta_allah_game_v1', JSON.stringify(progress));
+            } catch (e) {}
+            updateHeader();
+        }
+
+        function getTotalStars() {
+            return progress.m1.stars + progress.m2.stars + progress.m3.stars + progress.m4.stars;
+        }
+
+        function allCompleted() {
+            return progress.m1.completed && progress.m2.completed && progress.m3.completed && progress.m4.completed;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function updateHeader() {
+            document.getElementById('header-stars').textContent = getTotalStars();
+            document.getElementById('header-max-stars').textContent = TOTAL_MAX_STARS;
+            document.getElementById('btn-home').style.visibility = currentView === 'hub' ? 'hidden' : 'visible';
+
+            const badgeContainer = document.getElementById('header-badges');
+            badgeContainer.innerHTML = MISSION_META.map(m => {
+                const done = progress[m.key].completed;
+                return `<span title="${m.badge}" class="text-xl transition-all ${done ? 'scale-110 drop-shadow' : 'grayscale opacity-30'}">${m.badgeIcon}</span>`;
+            }).join('');
+        }
+
+        // ============================================================
+        // 4. EFEK CONFETTI
+        // ============================================================
+        let confettiParticles = [];
+        let confettiActive = false;
+
+        function launchConfetti(durationMs = 2600) {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#10B981', '#0EA5E9', '#F59E0B', '#EC4899', '#8B5CF6', '#F43F5E'];
+            confettiParticles = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height * 0.6,
+                w: Math.random() * 11 + 6,
+                h: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 4.5 + 2.5,
+                vx: Math.random() * 3 - 1.5,
+                rot: Math.random() * 360,
+                vrot: Math.random() * 8 - 4
+            }));
+
+            confettiActive = true;
+            const endTime = Date.now() + durationMs;
+
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (Date.now() < endTime) {
+                    requestAnimationFrame(frame);
+                } else {
+                    confettiActive = false;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // ============================================================
+        // 5. NAVIGASI UTAMA & BERANDA (GAME HUB)
+        // ============================================================
+        function goHome() {
+            SFX.click();
+            sequentialMode = false;
+            currentView = 'hub';
+            renderApp();
+        }
+
+        function startSequential() {
+            SFX.click();
+            sequentialMode = true;
+            startMission('m1');
+        }
+
+        function startMission(key) {
+            SFX.click();
+            currentView = key;
+
+            if (key === 'm1') {
+                m1State = { index: 0, score: 0, answered: false, isCorrect: false, finished: false };
+            } else if (key === 'm2') {
+                m2State = { items: shuffleArray(m2BaseItems), index: 0, score: 0, answered: false, isCorrect: false, lastPick: null, finished: false };
+            } else if (key === 'm3') {
+                m3State = {
+                    part: 'A', // 'A' = Susun 5 Salat, 'B' = Ayat
+                    pool: shuffleArray(m3CorrectPrayers),
+                    slots: [],
+                    checkedA: false,
+                    correctA: false,
+                    answeredB: false,
+                    correctB: false,
+                    score: 0,
+                    finished: false
+                };
+            } else if (key === 'm4') {
+                m4State = { index: 0, score: 0, answered: false, isCorrect: false, finished: false };
+            }
+
+            renderApp();
+        }
+
+        function openCertificate() {
+            SFX.fanfare();
+            currentView = 'certificate';
+            renderApp();
+            launchConfetti(4000);
+        }
+
+        function completeMission(key, earnedStars) {
+            if (earnedStars > progress[key].stars) {
+                progress[key].stars = earnedStars;
+            }
+            progress[key].completed = true;
+            saveProgress();
+            SFX.fanfare();
+            launchConfetti(2600);
+        }
+
+        function nextMissionAfter(currentKey) {
+            const order = ['m1', 'm2', 'm3', 'm4'];
+            const idx = order.indexOf(currentKey);
+            if (sequentialMode && idx < order.length - 1) {
+                startMission(order[idx + 1]);
+            } else if (allCompleted()) {
+                openCertificate();
+            } else {
+                goHome();
+            }
+        }
+
+        function openResetModal() {
+            SFX.click();
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            SFX.click();
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            SFX.click();
+            progress = {
+                m1: { stars: 0, completed: false },
+                m2: { stars: 0, completed: false },
+                m3: { stars: 0, completed: false },
+                m4: { stars: 0, completed: false },
+            };
+            saveProgress();
+            closeResetModal();
+            currentView = 'hub';
+            renderApp();
+        }
+
+        // ============================================================
+        // 6. RENDER VIEW UTAMA
+        // ============================================================
+        function renderApp() {
+            updateHeader();
+            const stage = document.getElementById('app-stage');
+            stage.classList.remove('view-enter');
+            void stage.offsetWidth;
+            stage.classList.add('view-enter');
+
+            if (currentView === 'hub') renderHub(stage);
+            else if (currentView === 'm1') renderM1(stage);
+            else if (currentView === 'm2') renderM2(stage);
+            else if (currentView === 'm3') renderM3(stage);
+            else if (currentView === 'm4') renderM4(stage);
+            else if (currentView === 'certificate') renderCertificate(stage);
+        }
+
+        // --- BERANDA / GAME HUB ---
+        function renderHub(stage) {
+            const totalStars = getTotalStars();
+            const doneCount = Object.values(progress).filter(p => p.completed).length;
+
+            stage.innerHTML = `
+                <div class="w-full max-w-5xl flex flex-col items-center">
+                    <span class="bg-amber-100 text-amber-800 border-2 border-amber-300 font-bold px-5 py-1 rounded-full text-sm sm:text-base mb-2">
+                        🎮 Game Edukatif Anak SD
+                    </span>
+                    <h1 class="text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-emerald-600 to-amber-500 leading-tight mb-2">
+                        Aku Cinta Allah & Salat!
+                    </h1>
+                    <p class="text-lg sm:text-2xl text-slate-600 mb-6">
+                        Pilih Misi Seru & Kumpulkan Semua Bintang!
+                    </p>
+
+                    <!-- Ringkasan Progres -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-7">
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-5 py-2.5 flex items-center gap-2 font-bold text-amber-800">
+                            <span class="text-2xl">⭐</span>
+                            <span>${totalStars} / ${TOTAL_MAX_STARS} Bintang</span>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-5 py-2.5 flex items-center gap-2 font-bold text-emerald-800">
+                            <span class="text-2xl">🏅</span>
+                            <span>${doneCount} / 4 Lencana</span>
+                        </div>
+                    </div>
+
+                    <!-- 4 Kartu Mini-Game -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-7">
+                        ${MISSION_META.map((m, idx) => {
+                            const p = progress[m.key];
+                            const maxS = MAX_STARS[m.key];
+                            return `
+                                <button onclick="sequentialMode=false; startMission('${m.key}')" class="btn-3d bg-white hover:bg-sky-50 border-4 ${p.completed ? 'border-emerald-400' : 'border-sky-100'} rounded-3xl p-5 flex flex-col items-center text-center relative overflow-hidden">
+                                    ${p.completed ? `<span class="absolute top-3 right-3 bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">✓ Selesai</span>` : ''}
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${m.color} text-white text-3xl flex items-center justify-center shadow-md mb-3">
+                                        ${m.badgeIcon}
+                                    </div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Misi ${idx + 1}</span>
+                                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug mt-0.5 mb-1">${m.title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500 mb-3">${m.desc}</p>
+                                    <div class="mt-auto bg-amber-50 text-amber-700 font-bold text-sm px-3 py-1 rounded-full border border-amber-200">
+                                        ⭐ ${p.stars} / ${maxS}
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Tombol Aksi Utama -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="startSequential()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg sm:text-xl px-8 py-3.5 rounded-2xl flex items-center gap-2">
+                            <span>🚀</span>
+                            <span>Mulai Semua Berurutan</span>
+                        </button>
+                        ${allCompleted() ? `
+                            <button onclick="openCertificate()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2">
+                                <span>🏆</span>
+                                <span>Lihat Sertifikat</span>
+                            </button>
+                        ` : ''}
+                        <button onclick="openResetModal()" class="btn-3d bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-bold text-base px-5 py-3.5 rounded-2xl flex items-center gap-1.5">
+                            <span>🔄</span>
+                            <span>Reset Progres</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- MISI 1: TEBAK NIKMAT ALLAH ---
+        function renderM1(stage) {
+            if (m1State.finished) {
+                stage.innerHTML = renderMissionCompleteCard('m1', m1State.score, MAX_STARS.m1, 'MasyaAllah! Kamu sudah mengenal Allah Sang Pencipta!');
+                return;
+            }
+            const q = m1Questions[m1State.index];
+            stage.innerHTML = `
+                <div class="w-full max-w-3xl flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-4">
+                        <span class="bg-sky-100 text-sky-800 font-bold px-4 py-1.5 rounded-full text-sm">Misi 1 • Soal ${m1State.index + 1}/${m1Questions.length}</span>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm">⭐ ${m1State.score}</span>
+                    </div>
+                    <div class="text-6xl sm:text-7xl mb-3 animate-bounce-slow">${q.emoji}</div>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-6 leading-snug">${q.question}</h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mb-6">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="answerM1(${idx})" ${m1State.answered ? 'disabled' : ''} class="btn-3d rounded-3xl p-5 border-4 flex flex-col items-center gap-2 font-bold text-lg transition-all ${
+                                m1State.answered
+                                    ? (opt.correct ? 'bg-emerald-500 text-white border-emerald-600 scale-105' : 'bg-slate-100 text-slate-400 border-slate-200 opacity-60')
+                                    : 'bg-white hover:bg-sky-50 text-slate-700 border-sky-200'
+                            }">
+                                <span class="text-4xl">${opt.emoji}</span>
+                                <span>${opt.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    ${m1State.answered ? `
+                        <div class="animate-pop w-full rounded-3xl p-5 border-4 ${m1State.isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-400'}">
+                            <p class="font-bold text-xl mb-1 ${m1State.isCorrect ? 'text-emerald-700' : 'text-amber-800'}">
+                                ${m1State.isCorrect ? '🎉 Benar! +1 Bintang!' : '💡 Hampir tepat!'}
+                            </p>
+                            <p class="text-slate-700 text-base sm:text-lg mb-4">${q.explain}</p>
+                            <button onclick="nextM1()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-3 rounded-2xl text-lg">
+                                ${m1State.index < m1Questions.length - 1 ? 'Soal Berikutnya ➡️' : 'Selesaikan Misi 1 🏆'}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function answerM1(idx) {
+            if (m1State.answered) return;
+            m1State.answered = true;
+            m1State.isCorrect = m1Questions[m1State.index].options[idx].correct;
+            if (m1State.isCorrect) {
+                m1State.score++;
+                SFX.correct();
+            } else {
+                SFX.wrong();
+            }
+            renderApp();
+        }
+
+        function nextM1() {
+            SFX.click();
+            if (m1State.index < m1Questions.length - 1) {
+                m1State.index++;
+                m1State.answered = false;
+                renderApp();
+            } else {
+                m1State.finished = true;
+                completeMission('m1', m1State.score);
+                renderApp();
+            }
+        }
+
+        // --- MISI 2: SORTIR MUSLIM KEREN ---
+        function renderM2(stage) {
+            if (m2State.finished) {
+                stage.innerHTML = renderMissionCompleteCard('m2', m2State.score, MAX_STARS.m2, 'Hebat! Kamu tahu mana sifat Muslim Keren dan mana yang bukan.');
+                return;
+            }
+            const item = m2State.items[m2State.index];
+            stage.innerHTML = `
+                <div class="w-full max-w-3xl flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-4">
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-full text-sm">Misi 2 • Kartu ${m2State.index + 1}/${m2State.items.length}</span>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm">⭐ ${m2State.score}</span>
+                    </div>
+
+                    <p class="text-slate-500 font-medium mb-3">Masukkan kartu ini ke keranjang yang tepat! 👇</p>
+
+                    <!-- Kartu Item -->
+                    <div class="w-full max-w-md bg-gradient-to-br from-sky-50 to-white border-4 border-sky-200 rounded-3xl p-7 shadow-md mb-6 flex flex-col items-center ${m2State.answered && !m2State.isCorrect ? 'animate-shake' : ''}">
+                        <span class="text-6xl mb-3">${item.emoji}</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 leading-snug">${item.text}</h3>
+                    </div>
+
+                    ${!m2State.answered ? `
+                        <div class="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-xl">
+                            <button onclick="answerM2(false)" class="btn-3d bg-gradient-to-b from-rose-400 to-rose-600 text-white font-bold text-xl sm:text-2xl py-6 px-4 rounded-3xl flex flex-col items-center gap-1 border-4 border-rose-200">
+                                <span class="text-4xl">❌</span>
+                                <span>Bukan Ini</span>
+                            </button>
+                            <button onclick="answerM2(true)" class="btn-3d bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-bold text-xl sm:text-2xl py-6 px-4 rounded-3xl flex flex-col items-center gap-1 border-4 border-emerald-200">
+                                <span class="text-4xl">⭐</span>
+                                <span>Muslim Keren!</span>
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="animate-pop w-full max-w-xl rounded-3xl p-5 border-4 ${m2State.isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-400'}">
+                            <p class="text-2xl font-bold mb-1 ${m2State.isCorrect ? 'text-emerald-700' : 'text-amber-800'}">
+                                ${m2State.isCorrect ? '🎉 Tepat sekali! +1 Bintang!' : '💡 Kurang tepat!'}
+                            </p>
+                            <p class="text-slate-700 mb-4">
+                                "${item.text}" termasuk <strong>${item.isCool ? '⭐ Muslim Keren!' : '❌ Bukan Ini'}</strong>.
+                            </p>
+                            <button onclick="nextM2()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-3 rounded-2xl text-lg">
+                                ${m2State.index < m2State.items.length - 1 ? 'Kartu Berikutnya ➡️' : 'Selesaikan Misi 2 🏆'}
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function answerM2(pickCool) {
+            if (m2State.answered) return;
+            m2State.answered = true;
+            m2State.isCorrect = (pickCool === m2State.items[m2State.index].isCool);
+            if (m2State.isCorrect) {
+                m2State.score++;
+                SFX.correct();
+            } else {
+                SFX.wrong();
+            }
+            renderApp();
+        }
+
+        function nextM2() {
+            SFX.click();
+            if (m2State.index < m2State.items.length - 1) {
+                m2State.index++;
+                m2State.answered = false;
+                renderApp();
+            } else {
+                m2State.finished = true;
+                completeMission('m2', m2State.score);
+                renderApp();
+            }
+        }
+
+        // --- MISI 3: SUSUN 5 WAKTU SALAT & LENGKAPI AYAT ---
+        function renderM3(stage) {
+            if (m3State.finished) {
+                stage.innerHTML = renderMissionCompleteCard('m3', m3State.score, MAX_STARS.m3, 'Alhamdulillah! Kamu sudah hafal urutan 5 waktu salat dan arti QS. Thaha: 14.');
+                return;
+            }
+
+            if (m3State.part === 'A') {
+                stage.innerHTML = `
+                    <div class="w-full max-w-4xl flex flex-col items-center">
+                        <span class="bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm mb-2">Misi 3 • Bagian A</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-1">Susun Urutan 5 Waktu Salat!</h2>
+                        <p class="text-slate-500 mb-5 text-sm sm:text-base">Klik kartu salat di bawah secara berurutan dari pagi sampai malam (1 → 5).</p>
+
+                        <!-- Slot 1 - 5 -->
+                        <div class="grid grid-cols-5 gap-2 sm:gap-3 w-full mb-6">
+                            ${[0, 1, 2, 3, 4].map(i => {
+                                const filled = m3State.slots[i];
+                                return `
+                                    <button onclick="removePrayerSlot(${i})" class="rounded-2xl border-4 border-dashed p-2 sm:p-3 min-h-[100px] sm:min-h-[116px] flex flex-col items-center justify-center transition-all ${filled ? 'bg-amber-50 border-amber-400 border-solid shadow-sm' : 'bg-slate-50 border-slate-200'}">
+                                        <span class="text-xs font-bold text-slate-400 mb-1">No. ${i + 1}</span>
+                                        ${filled ? `
+                                            <span class="text-2xl sm:text-3xl">${filled.emoji}</span>
+                                            <span class="font-bold text-xs sm:text-base text-amber-900 mt-1">${filled.name}</span>
+                                        ` : `<span class="text-slate-300 text-2xl">?</span>`}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Pilihan Acak -->
+                        <div class="flex flex-wrap justify-center gap-3 mb-6">
+                            ${m3State.pool.map(p => `
+                                <button onclick="pickPrayer('${p.id}')" class="btn-3d bg-white hover:bg-sky-50 border-3 border-sky-200 rounded-2xl px-4 py-3 flex items-center gap-2 font-bold text-slate-700">
+                                    <span class="text-2xl">${p.emoji}</span>
+                                    <div class="text-left leading-tight">
+                                        <div class="text-sm sm:text-base">${p.name}</div>
+                                        <div class="text-[11px] text-slate-400">${p.time}</div>
+                                    </div>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Tombol Cek / Reset -->
+                        ${!m3State.correctA ? `
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button onclick="resetM3Slots()" class="btn-3d bg-slate-100 text-slate-700 font-bold px-5 py-3 rounded-2xl">🔄 Ulangi</button>
+                                <button onclick="checkM3Order()" ${m3State.slots.length < 5 ? 'disabled' : ''} class="btn-3d bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold px-7 py-3 rounded-2xl text-lg">
+                                    Cek Urutan ✅
+                                </button>
+                            </div>
+                            ${m3State.checkedA && !m3State.correctA ? `<p class="mt-4 text-rose-600 font-bold animate-shake">Urutannya belum tepat, coba susun dari Subuh ya! 💪</p>` : ''}
+                        ` : `
+                            <div class="animate-pop bg-emerald-50 border-4 border-emerald-400 rounded-3xl p-4 w-full max-w-lg">
+                                <p class="text-emerald-700 font-bold text-xl mb-3">🎉 Urutan Benar! +1 Bintang!</p>
+                                <button onclick="goM3PartB()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-7 py-3 rounded-2xl text-lg">Lanjut ke Ayat Al-Qur'an ➡️</button>
+                            </div>
+                        `}
+                    </div>
+                `;
+            } else {
+                const choices = [
+                    { text: 'mengingat', correct: true },
+                    { text: 'melupakan', correct: false },
+                    { text: 'bermain', correct: false },
+                ];
+                stage.innerHTML = `
+                    <div class="w-full max-w-3xl flex flex-col items-center">
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-full text-sm mb-3">Misi 3 • Bagian B (QS. Thaha: 14)</span>
+                        <div class="w-full bg-gradient-to-br from-emerald-50 to-sky-50 border-4 border-emerald-200 rounded-3xl p-6 sm:p-8 mb-6 shadow-inner">
+                            <p dir="rtl" class="font-arabic text-4xl sm:text-6xl text-emerald-800 leading-loose mb-4">
+                                وَأَقِمِ الصَّلَاةَ لِذِكْرِي
+                            </p>
+                            <p class="text-xl sm:text-2xl font-bold text-slate-700">
+                                "Dan laksanakanlah salat untuk <span class="inline-block min-w-[130px] border-b-4 border-emerald-500 text-emerald-600 px-2">${m3State.answeredB ? 'mengingat' : '________'}</span> Aku."
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-4 mb-6">
+                            ${choices.map((c, idx) => `
+                                <button onclick="answerM3B(${idx})" ${m3State.answeredB ? 'disabled' : ''} class="btn-3d px-8 py-4 rounded-2xl font-bold text-xl border-4 ${
+                                    m3State.answeredB
+                                        ? (c.correct ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-slate-100 text-slate-400 border-slate-200 opacity-60')
+                                        : 'bg-white hover:bg-sky-50 text-sky-800 border-sky-200'
+                                }">
+                                    ${c.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        ${m3State.answeredB ? `
+                            <div class="animate-pop bg-emerald-50 border-4 border-emerald-400 rounded-3xl p-5 w-full max-w-lg">
+                                <p class="font-bold text-xl text-emerald-700 mb-3">
+                                    ${m3State.correctB ? '🎉 MasyaAllah, Benar! +1 Bintang!' : '💡 Arti yang tepat adalah "mengingat".'}
+                                </p>
+                                <button onclick="finishM3()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-3 rounded-2xl text-lg">Selesaikan Misi 3 🏆</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function pickPrayer(id) {
+            if (m3State.correctA) return;
+            const idx = m3State.pool.findIndex(p => p.id === id);
+            if (idx > -1) {
+                SFX.click();
+                m3State.slots.push(m3State.pool[idx]);
+                m3State.pool.splice(idx, 1);
+                m3State.checkedA = false;
+                renderApp();
+            }
+        }
+
+        function removePrayerSlot(slotIdx) {
+            if (m3State.correctA || !m3State.slots[slotIdx]) return;
+            SFX.click();
+            const removed = m3State.slots.splice(slotIdx, 1)[0];
+            m3State.pool.push(removed);
+            m3State.checkedA = false;
+            renderApp();
+        }
+
+        function resetM3Slots() {
+            SFX.click();
+            m3State.pool = shuffleArray(m3CorrectPrayers);
+            m3State.slots = [];
+            m3State.checkedA = false;
+            renderApp();
+        }
+
+        function checkM3Order() {
+            m3State.checkedA = true;
+            const isRight = m3State.slots.every((p, i) => p.id === m3CorrectPrayers[i].id);
+            if (isRight) {
+                m3State.correctA = true;
+                m3State.score++;
+                SFX.correct();
+            } else {
+                SFX.wrong();
+            }
+            renderApp();
+        }
+
+        function goM3PartB() {
+            SFX.click();
+            m3State.part = 'B';
+            renderApp();
+        }
+
+        function answerM3B(idx) {
+            if (m3State.answeredB) return;
+            m3State.answeredB = true;
+            m3State.correctB = (idx === 0);
+            if (m3State.correctB) {
+                m3State.score++;
+                SFX.correct();
+            } else {
+                SFX.wrong();
+            }
+            renderApp();
+        }
+
+        function finishM3() {
+            m3State.finished = true;
+            completeMission('m3', m3State.score);
+            renderApp();
+        }
+
+        // --- MISI 4: KEREN ATAU NGGAK? ---
+        function renderM4(stage) {
+            if (m4State.finished) {
+                stage.innerHTML = renderMissionCompleteCard('m4', m4State.score, MAX_STARS.m4, 'Keren banget! Kamu sudah menjawab semua 6 situasi dengan hebat!');
+                return;
+            }
+            const sit = m4Situations[m4State.index];
+            stage.innerHTML = `
+                <div class="w-full max-w-3xl flex flex-col items-center">
+                    <div class="w-full flex justify-between items-center mb-4">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-4 py-1.5 rounded-full text-sm">Misi 4 • Situasi ${m4State.index + 1}/${m4Situations.length}</span>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm">⭐ ${m4State.score}</span>
+                    </div>
+
+                    <div class="w-full bg-gradient-to-br from-purple-50 to-white border-4 border-purple-200 rounded-3xl p-7 sm:p-10 shadow-md mb-6">
+                        <div class="text-6xl sm:text-7xl mb-3 animate-bounce-slow">${sit.emoji}</div>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 leading-snug">"${sit.text}"</h2>
+                    </div>
+
+                    ${!m4State.answered ? `
+                        <div class="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-lg">
+                            <button onclick="answerM4(true)" class="btn-3d bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-bold text-2xl py-5 rounded-3xl flex items-center justify-center gap-2">
+                                <span class="text-3xl">👍</span>
+                                <span>Keren!</span>
+                            </button>
+                            <button onclick="answerM4(false)" class="btn-3d bg-gradient-to-b from-rose-400 to-rose-600 text-white font-bold text-2xl py-5 rounded-3xl flex items-center justify-center gap-2">
+                                <span class="text-3xl">👎</span>
+                                <span>Nggak!</span>
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="animate-pop w-full rounded-3xl p-5 sm:p-6 border-4 ${m4State.isCorrect ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-400'}">
+                            <p class="text-2xl font-bold mb-1 ${m4State.isCorrect ? 'text-emerald-700' : 'text-amber-800'}">
+                                ${m4State.isCorrect ? '🎉 Benar! +1 Bintang!' : '💡 Yuk kita bahas!'}
+                            </p>
+                            <p class="text-slate-700 text-base sm:text-lg mb-2">${sit.feedback}</p>
+                            <p class="text-sky-700 bg-white/80 rounded-2xl px-4 py-2 text-sm sm:text-base font-medium mb-4 border border-sky-100">
+                                🗣️ <strong>Yuk ceritakan:</strong> Kenapa jawabanmu begitu?
+                            </p>
+                            <button onclick="nextM4()" class="btn-3d bg-purple-500 hover:bg-purple-600 text-white font-bold px-8 py-3 rounded-2xl text-lg">
+                                ${m4State.index < m4Situations.length - 1 ? 'Lanjut ➡️' : 'Lihat Hasil Akhir 🏆'}
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function answerM4(choice) {
+            if (m4State.answered) return;
+            m4State.answered = true;
+            m4State.isCorrect = (choice === m4Situations[m4State.index].answer);
+            if (m4State.isCorrect) {
+                m4State.score++;
+                SFX.correct();
+            } else {
+                SFX.wrong();
+            }
+            renderApp();
+        }
+
+        function nextM4() {
+            SFX.click();
+            if (m4State.index < m4Situations.length - 1) {
+                m4State.index++;
+                m4State.answered = false;
+                renderApp();
+            } else {
+                m4State.finished = true;
+                completeMission('m4', m4State.score);
+                renderApp();
+            }
+        }
+
+        // --- KARTU SELESAI TIAP MISI ---
+        function renderMissionCompleteCard(key, score, maxScore, message) {
+            const meta = MISSION_META.find(m => m.key === key);
+            return `
+                <div class="animate-pop w-full max-w-xl flex flex-col items-center gap-4">
+                    <div class="text-7xl animate-bounce-slow">${meta.badgeIcon}</div>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1 rounded-full text-sm uppercase">Lencana Diraih: ${meta.badge}!</span>
+                    <h2 class="text-3xl sm:text-5xl font-bold text-slate-800">Misi Selesai! 🎉</h2>
+                    <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl px-8 py-4 flex items-center gap-3">
+                        <span class="text-4xl">⭐</span>
+                        <span class="text-3xl font-bold text-amber-800">${score} / ${maxScore}</span>
+                    </div>
+                    <p class="text-lg text-slate-600">${message}</p>
+                    <div class="flex flex-wrap justify-center gap-3 mt-2">
+                        <button onclick="startMission('${key}')" class="btn-3d bg-white border-2 border-sky-200 text-sky-700 font-bold px-6 py-3 rounded-2xl">🔄 Ulangi Misi</button>
+                        <button onclick="nextMissionAfter('${key}')" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold px-8 py-3 rounded-2xl text-lg">
+                            ${sequentialMode && key !== 'm4' ? 'Misi Berikutnya ➡️' : (allCompleted() ? 'Lihat Sertifikat 🏆' : 'Kembali ke Beranda 🏠')}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- SERTIFIKAT / HASIL AKHIR ---
+        function renderCertificate(stage) {
+            stage.innerHTML = `
+                <div class="animate-pop w-full max-w-3xl bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-8 border-amber-300 rounded-[2rem] p-6 sm:p-10 shadow-xl flex flex-col items-center gap-4">
+                    <div class="text-6xl sm:text-7xl animate-bounce-slow">🏆🎉🌟</div>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-5 py-1 rounded-full text-sm uppercase tracking-wider">Sertifikat Muslim Keren</span>
+                    <h2 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-sky-600 to-amber-500">
+                        Alhamdulillah, Kalian Keren!
+                    </h2>
+                    <p class="text-base sm:text-xl text-slate-600 max-w-xl">
+                        Hebat! Kalian sudah menyelesaikan semua 4 misi <strong>Aku Cinta Allah & Salat!</strong>. Yuk selalu jaga salat lima waktu dan berbuat baik setiap hari!
+                    </p>
+
+                    <div class="bg-white border-4 border-amber-200 rounded-3xl px-8 py-4 flex items-center gap-3 shadow-sm my-2">
+                        <span class="text-4xl">⭐</span>
+                        <span class="text-3xl font-bold text-amber-700">${getTotalStars()} / ${TOTAL_MAX_STARS} Total Bintang</span>
+                    </div>
+
+                    <!-- Rincian per Misi -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full my-2">
+                        ${MISSION_META.map(m => `
+                            <div class="bg-white rounded-2xl p-3 border-2 border-emerald-200 flex flex-col items-center shadow-sm">
+                                <span class="text-3xl mb-1">${m.badgeIcon}</span>
+                                <span class="text-xs font-bold text-slate-500">${m.badge}</span>
+                                <span class="font-bold text-amber-600 mt-1">⭐ ${progress[m.key].stars}/${MAX_STARS[m.key]}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 mt-4">
+                        <button onclick="openResetModal()" class="btn-3d bg-white border-2 border-rose-200 text-rose-600 font-bold px-6 py-3 rounded-2xl">🔄 Main Lagi dari Awal</button>
+                        <button onclick="goHome()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold px-8 py-3 rounded-2xl text-lg">🏠 Kembali ke Beranda</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Inisialisasi
+        window.onload = () => {
+            loadProgress();
+            renderApp();
+        };
+    </script>
+</body>
+</html>
